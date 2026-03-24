@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "public": "pagebuilder",
+    "site": "litelearninglab4",
+    "rewrites": [
+      {
+        "source": "/home{,/**}",
+        "destination": "/home/index.html"
+      }
+    ],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

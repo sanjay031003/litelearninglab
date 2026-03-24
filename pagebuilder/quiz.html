@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+   <script>
+    if (sessionStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "index.html"; // redirect to login if not logged in
+    }
+  </script>
+ 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Module | Lite Learning Lab</title>
+    
+
+    <link rel="shortcut icon" href="faviicon2.png" type="image/x-icon">
+    
+    <link rel="stylesheet" href="quiz.css">
+    <style>
+
+       @media (min-width: 1440px) {
+  body {
+    zoom: 1.16;
+  }
+}
+         .wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 20px;
+}
+
+/* ===============================
+   MAIN PAGE LOADER (ISOLATED)
+   =============================== */
+#mainPageLoader {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#mainPageLoader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  pointer-events: none;
+}
+
+/* 🔑 CENTERED GROUP */
+.mpl-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  transform: translateY(-40px); /* ✅ moves whole block up */
+}
+
+/* LOGO */
+.mpl-logo {
+  width: clamp(240px, 42vw, 440px);
+  max-width: 90%;
+  height: auto;
+  display: block;
+}
+
+/* LOADING GIF */
+.mpl-gif {
+  width: clamp(150px, 8vw, 440px);
+  height: auto;
+  margin-top: -100px; /* small adjustment only */
+}
+
+@media (min-width: 1024px) {
+  .mpl-gif {
+    width: clamp(80px, 20vw, 150px);
+  }
+}
+
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+
+</head>
+<body>
+   <!-- MAIN PAGE LOADER (INDEPENDENT) -->
+<div id="mainPageLoader">
+  <div class="mpl-inner">
+    <!-- LOGO IMAGE -->
+    <img src="mainlogo.png" class="mpl-logo" alt="Application Logo">
+
+    <!-- LOADING GIF -->
+     <video
+  class="mpl-gif"
+  autoplay
+  loop
+  muted
+  playsinline
+>
+  <source src="loading1.webm" type="video/webm">
+  
+</video>
+  </div>
+</div>
+   <header class="page-header">
+  <div class="header-icon">
+  <img src="header logo.png" class="header-img"/>
+  </div>
+
+  <div class="header-icons">
+   <button class="icon-btn" onclick="openPreview()"title="Preview Quiz">
+      <img src="Preview.png" alt="Preview" class="icon-img" onclick="openPreview()" />
+    </button>
+   <!-- ✅ Share Button (Updated) -->
+   <!-- ✅ Share Button (Updated) -->
+  <button class="icon-btn" id="homeNavBtn" >
+    <img src="home.png" alt="Share" class="icon-img" />
+  </button>
+
+  <!-- ✅ User Button (Updated) -->
+  <button class="icon-btn" id="logoutBtn">
+    <img src="user.png" alt="User" class="icon-img" />
+  </button>
+
+
+  
+    
+  <select id="language-selector" style="
+              padding: 6px 30px 6px 10px;
+              appearance: none;
+              -webkit-appearance: none;
+              -moz-appearance: none;
+              background-repeat: no-repeat;
+              background-position: right 10px center;
+              background-image: url('data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23314360\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Cpolyline points=\'6 9 12 15 18 9\' /%3E%3C/svg%3E');
+              font-family: Roboto, sans-serif;
+              height: 40px;
+              outline: none;
+              width: 100px;
+              color:#314360;
+              font-size: 14px;
+              border-radius : 9px; 
+              background-color: #F8f9fa;
+              border: 1px solid rgba(103, 122, 150, 0.15);
+            " >
+  <option value="en">English</option>
+<option value="fr">Français</option>
+<option value="es">Español</option>
+<option value="de">Deutsch</option>
+<option value="hi">हिन्दी</option>
+<option value="ta">தமிழ்</option>
+<option value="te">తెలుగు</option>
+<option value="ml">മലയാളം</option>
+<option value="bn">বাংলা</option>
+<option value="kn">ಕನ್ನಡ</option>
+<option value="ru">Русский</option>
+<option value="zh">简体中文</option>
+<option value="ja">日本語</option>
+<option value="ko">한국어</option>
+<option value="ar">العربية</option>
+<option value="id">Bahasa Indonesia</option>
+<option value="th">ไทย</option>
+<option value="vi">Tiếng Việt</option>
+<option value="ms">Bahasa Melayu</option>
+<option value="fil">Filipino / Tagalog</option>
+<option value="pt">Português</option>
+<option value="it">Italiano</option>
+<option value="nl">Nederlands</option>
+<option value="pl">Polski</option>
+<option value="sv">Svenska</option>
+<option value="da">Dansk</option>
+<option value="no">Norsk (Bokmål)</option>
+<option value="tr">Türkçe</option>
+<option value="el">Ελληνικά</option>
+<option value="he">עברית</option>
+<option value="cs">Čeština</option>
+<option value="fi">Suomi</option>
+<option value="ro">Română</option>
+<option value="hu">Magyar</option>
+<option value="uk">Українська</option>
+
+  
+</select>
+
+</div>
+
+
+</header>
+
+    <main class="page-body">
+    <div class="wrapper">
+      
+      <div class="container" id="preview"  style="
+    overflow-x: hidden;"><div style="padding : 10px;" ></div></div>
+   
+    
+
+        <!-- Wrap the entire thing in a relatively positioned container -->
+<div class="chapter" id="chapters-container">
+
+  <div style="display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  
+  width: 100%;
+  box-sizing: border-box;">
+  <!-- Title -->
+  <div style="font-weight: normal;
+    font-size: 16px;
+    white-space: nowrap;
+    color: #314360;
+    font-family: Roboto, sans-serif;">
+    Quiz Module
+  </div>
+
+
+  <!-- Buttons wrapper -->
+  <div style="display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto; ">
+
+        <!-- Download Template Button -->
+<button id="download-template-btn"
+  style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+         background: #f4f6f9; border: 1px solid #d0d7de; border-radius: 8px; cursor: pointer;">
+    
+    <!-- Download SVG Icon -->
+    <span style="display: flex; align-items: center; justify-content: center;">
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="0 0 128 128">
+                    <image xlink:href="data:image/png;base64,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" x="0" y="0" width="128" height="128"/>
+                  </svg>
+    </span>
+
+</button>
+
+
+    <!-- Plus Button -->
+    <button id="add-chapter" 
+      style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+             background: #f4f6f9; border: 1px solid #d0d7de; border-radius: 8px; cursor: pointer;">
+     <span style="display: flex; align-items: center; justify-content: center;">
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20" height="20" viewBox="0 0 128 128">
+                    <image xlink:href="data:image/png;base64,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" x="0" y="0" width="128" height="128"/>
+                  </svg>
+      </span>
+    </button>
+
+  
+    
+   
+
+    <!-- Hidden File Input -->
+    <input type="file" id="upload-quiz-file" accept=".html,.xlsx,.xls" style="display: none; font-size: 14px;">
+
+ 
+    
+
+    <!-- Upload Button -->
+    <button id="upload-quiz-btn" 
+      style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+             background: #f4f6f9; border: 1px solid #d0d7de; border-radius: 8px; cursor: pointer;">
+      <!-- Upload SVG -->
+       <span style="display: flex; align-items: center; justify-content: center;">
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="30" viewBox="0 0 128 128">
+                    <image xlink:href="data:image/png;base64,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" x="0" y="0" width="128" height="128"/>
+                  </svg>
+      </span>
+    </button>
+
+ 
+
+   
+
+
+
+  </div>
+</div>
+
+
+  <!-- Title input -->
+  <input id="main-title" type="text" placeholder="Enter main title..." 
+    style="color: #314360;border: 1px solid rgba(103, 122, 150, 0.15);height: 44px; width: 100%; flex-shrink: 0; box-sizing: border-box; padding: 8px; margin-bottom: 15px; font-size: 16px;  border-radius: 9px; font-family: Roboto, sans-serif; outline: none;" />
+<div style="height: 1px; width: 100%; background-color: rgba(103, 122, 150, 0.15); margin-bottom:10px;"></div>
+  <!-- Scrollable Chapter List -->
+  <div id="scroll-conatiner" style="flex: 1; overflow-y: auto; overflow-x: hidden; margin-bottom: 10px;">
+    <div id="chapter-list">
+      <!-- Pages will be added here -->
+    </div>
+  </div>
+
+  <!-- Button row now anchored to the bottom using flex -->
+ <div id="file-buttons" style="
+   display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 3px;
+  width: 100%;
+  box-sizing: border-box;
+">
+  
+<div style="display: flex; gap: 6px; flex-shrink: 0;">
+   <!-- MOVE UP -->
+    <div 
+      style="
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(103, 122, 150, 0.15);
+        border-radius: 9px;
+        cursor: pointer;
+      ">
+      <img id="move-up-btn" src="move up.png" alt="Move Up"
+     style="
+       width: 20px;
+       height: 20px;
+       display: block;
+       object-fit: contain;
+       margin: 0;
+     ">
+
+    </div>
+
+    <!-- DELETE -->
+    <div 
+      style="
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(103, 122, 150, 0.15);
+        border-radius: 9px;
+        cursor: pointer;
+      ">
+      <img id="delete-btn" src="bin.png" alt="Delete"
+     style="
+       width: 20px;
+       height: 20px;
+       display: block;
+       object-fit: contain;
+       margin: 0;
+     ">
+
+    </div>
+
+    <!-- MOVE DOWN -->
+    <div 
+      style="
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(103, 122, 150, 0.15);
+        border-radius: 9px;
+        cursor: pointer;
+      ">
+      <img id="move-down-btn" src="move down.png" alt="Move Down"
+     style="
+       width: 20px;
+       height: 20px;
+       display: block;
+       object-fit: contain;
+       margin: 0;
+     ">
+
+    </div>
+  </div>
+
+  <div style="
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  ">
+      <button id="get-file" style=" display: none;
+        flex: 1;
+        height: 40px;
+        background: #0F90EE;
+        border: none;
+        color: white;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: Roboto, sans-serif;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        white-space: nowrap;
+        min-width: 0;">
+  Get File
+</button>
+
+<button id="previewQuizBtn" style="flex: 1;
+        height: 40px;
+        background: #0F90EE;
+        border: none;
+        color: white;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        white-space: nowrap;
+        min-width: 0;">
+  Preview
+</button>
+
+</div>
+
+
+</div>
+</main>
+
+    
+
+
+<div id="popupModal" style="
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.4); z-index:10000;
+  justify-content:center; align-items:center;
+  font-family:'Roboto', sans-serif;">
+  <div style="
+    background:#fff; padding:16px 20px; border-radius:5px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+    display:inline-block;           /* let box size to content */
+    width:auto; max-width:90vw;     /* avoid wrapping but prevent overflow off-screen */
+    text-align:left;">
+    <p id="popupMessage" style="
+      margin:0; font-size:14px; color:#333;
+      white-space:nowrap;            /* <<< single line */
+      overflow:hidden; text-overflow:ellipsis;"> <!-- optional: ellipsis if too long -->
+      Question has been saved.
+    </p>
+  </div>
+</div>
+
+
+
+
+
+
+<script>
+document.getElementById("download-template-btn").addEventListener("click", function () {
+
+  // 👉 Your HTML file to open (must be in same folder)
+  const pageUrl = "quizprompt.html";
+
+  // 👉 Open HTML in a new tab
+  window.open(pageUrl, "_blank");
+
+});
+</script>
+
+
+
+
+
+<!-- ==== CLEAN FULL WHITE LOADING OVERLAY ==== -->
+<div id="loading-screen">
+  <div class="loading-content">
+    
+    <!-- Loading text -->
+    <div class="loading-title">Loading</div>
+
+    <!-- GIF Area (You will place your GIF here) -->
+     <video
+  class="loading-gif"
+  autoplay
+  loop
+  muted
+  playsinline
+  aria-label="Loading Animation"
+>
+  <source src="loading1.webm" type="video/webm">
+  
+</video>
+    
+  </div>
+</div>
+
+
+    <div id="globalTooltip" class="floating-tooltip"></div>
+
+    <script>
+(function () {
+  const loader = document.getElementById("mainPageLoader");
+
+  function waitForImages() {
+    const imgs = Array.from(document.images);
+    if (imgs.length === 0) return Promise.resolve();
+
+    return Promise.all(
+      imgs.map(img =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise(res => {
+              img.onload = img.onerror = res;
+            })
+      )
+    );
+  }
+
+  window.addEventListener("load", async () => {
+    try {
+      await waitForImages();
+    } catch (e) {
+      console.warn("Main loader error:", e);
+    }
+
+    setTimeout(() => {
+      loader.classList.add("hidden");
+      setTimeout(() => loader.remove(), 500);
+    }, 200);
+  });
+})();
+</script>
+
+    <script src="sample quiz.js"></script>
+</body>
+</html>
+
+
+

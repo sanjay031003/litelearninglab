@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  
+<script>
+    if (sessionStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "index.html"; // redirect to login if not logged in
+    }
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,  maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz Prompt engine | Lite Learning Lab</title>
+   <link rel="shortcut icon" href="faviicon2.png" type="image/x-icon">
+
+   
+  <style>
+     @media (min-width: 1440px) {
+  body {
+    zoom: 1.16;
+  }
+}
+   * {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: "Roboto", sans-serif;
+  background-color: #f5f5f5;
+}
+
+.page-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  background-color: #2c3e50;
+  padding: 0 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  z-index: 1000;
+}
+
+.header-icon {
+  display: flex;
+  align-items: center;
+}
+
+.header-img {
+  width: 150px;
+  height: 30px;
+  user-select: none;
+}
+
+/* RIGHT ICONS */
+.header-icons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.icon-img {
+  width: 20px;
+  height: 20px;
+}
+
+
+    .page-header img.active {
+      filter: brightness(1.1);
+      transform: scale(1.1);
+    }
+
+
+
+
+      .wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  gap: 16px;
+}
+
+ .page-body {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  display: flex;
+  justify-content: stretch;
+  align-items: stretch;
+
+  padding: 12px;
+}
+
+
+
+#promptContainer,
+#secondContainer {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  height: 100%;
+  overflow-y: hidden;
+}
+
+/* ===============================
+   WIDTH DISTRIBUTION
+   =============================== */
+
+/* LEFT */
+#promptContainer {
+  flex: 1.65;
+  min-width: 360px;
+  outline: none;
+
+  /* ✅ REQUIRED */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* CENTER & RIGHT — SAME WIDTH ALWAYS */
+#secondContainer {
+  flex: 0.8;
+  min-width: 320px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  outline: none;
+  min-height: 0; /* ✅ */
+  position: relative; 
+}
+
+
+
+#scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: content-box;   /* Important: prevents scrollbar from shifting inward */
+  padding-right: 0px !important;
+  margin-right: 0 !important;
+  width: 100%;
+  max-height: 100%; /* optional if height is controlled */
+}
+
+#scroll::-webkit-scrollbar {
+  width: 2px;
+}
+
+#scroll::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 6px;
+  border: none; /* remove any padding inside the thumb */
+}
+
+#scroll:hover::-webkit-scrollbar {
+  width: 5px;
+}
+
+#scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 0;
+}
+
+
+#finalPromptOutput {
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: content-box;
+  padding-right: 0px !important;
+  margin-right: 0 !important;
+  width: 100%;
+}
+
+#finalPromptOutput::-webkit-scrollbar {
+  width: 2px;
+}
+
+#finalPromptOutput::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 6px;
+  border: none;
+}
+
+#finalPromptOutput:hover::-webkit-scrollbar {
+  width: 5px;
+}
+
+#finalPromptOutput::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 0;
+}
+
+
+
+
+#languageDropdown,
+#quizTypeMain,
+#questionNature,
+#shuffleSetting,
+#showFeedback,
+#feedbackTypeDropdown,
+#timerSetting,
+#complexityDropdown,
+#detailedPerformanceDropdown,
+#bloomObjectiveDropdown,
+#sourceInputType {
+    padding: 6px 30px 6px 10px;
+    appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23314360' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9' /%3E%3C/svg%3E");
+
+
+  }
+
+ #caseStudySubType {
+    padding: 6px 30px 6px 10px;
+    appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23314360' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9' /%3E%3C/svg%3E");
+
+
+  }
+input::placeholder,
+textarea::placeholder {
+    color: #314360 !important;
+    opacity: 1; /* ensures full color visibility */
+}
+
+
+/* --- Tooltip Styles (for all info icons) --- */
+
+.label-with-tooltip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: 'Roboto', sans-serif;
+}
+
+.tooltip-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.info-icon {
+  cursor: pointer;
+  display: block;
+  margin-top: 1px;
+}
+
+/* ⭐ Tooltip shown on the RIGHT side */
+.tooltip-box {
+  visibility: hidden;
+  opacity: 0;
+
+  width: 260px;
+  background-color: #333;
+  color: #fff;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+
+  position: absolute;
+  left: 130%;          /* ⭐ push tooltip to the right */
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  z-index: 99999;
+
+  transition: opacity 0.3s ease;
+}
+
+/* ⭐ Show on hover */
+.tooltip-container:hover .tooltip-box {
+  visibility: visible;
+  opacity: 1;
+}
+
+ #copyToast {
+    position: absolute;
+    bottom: 25px; /* adjust if needed */
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #314360;
+    color: white;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: Roboto, sans-serif;
+    opacity: 0;
+    transition: all 0.35s ease;
+    pointer-events: none;
+  }
+
+  #copyToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+
+
+</style>
+</head>
+<body>
+    <div class="page-header">
+      <div class="header-icon">
+  <img src="header logo.png" class="header-img"/>
+  </div>
+  </div>
+
+
+
+
+  <main class="page-body">
+  <div class="wrapper">
+
+   <div id="promptContainer">
+  <div id="scroll" style="overflow-y: auto; overflow-x: hidden;">
+<div style="padding: 20px;">
+   <!-- 12. Language Preference -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+  <label  style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">1. Language Preference</label>
+
+   <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Select the preferred language in which the questions and answer options will be displayed.
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Wrapper -->
+  <div style="position:relative; width:210px;">
+
+    <!-- Searchable Input styled like dropdown -->
+    <div style="position:relative;">
+      <input 
+        id="languageSearchInput"
+        type="text"
+        placeholder="Search..."
+        onkeyup="filterLanguageOptions()"
+        onclick="toggleLanguageDropdown()"
+        style="
+          width: 210px;
+          height:40px;
+          padding:8px 30px 8px 10px;
+          border-radius:6px;
+          border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+          cursor:pointer;
+          box-sizing:border-box;
+          outline: none
+        "
+      />
+
+      <!-- Dropdown Arrow -->
+    
+    </div>
+
+    <!-- Dropdown Panel -->
+    <div id="languageDropdown"
+         style="
+            position:absolute;
+            top:42px;
+            left:0;
+            width:210px;               /* EXACT WIDTH MATCHING DROPDOWN */
+            max-height:160px;
+            overflow-y:auto;
+            background:white;
+            border:1px solid #ccc;
+            border-radius:6px;
+            display:none;
+            z-index:999;
+            box-shadow:0 2px 6px rgba(0,0,0,0.15);
+            box-sizing:border-box;
+            outline: none
+         ">
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 1. Quiz Type -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; width:100%;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center;gap:6px;">
+  
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    2. Quiz Question Format
+  </label>
+
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Regular quizzes contain standalone questions. Case study quizzes present detailed scenarios followed by related questions.
+      </div>
+    </div>
+
+
+  </div>
+  <select id="quizTypeMain" onchange="handleQuizTypeChange()"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="regular">Regular</option>
+    <option value="caseStudy">Case Study</option>
+  </select>
+
+</div>
+
+
+<!-- 2.1 Case Study Type Section (hidden until selected) -->
+<div id="caseStudyTypeSection"
+     style="display:none; margin-left:20px; margin-bottom:18px; justify-content:space-between; align-items:center; width:100%;">
+
+  <label style="font-size: 16px; color:#314360; font-family:Roboto,sans-serif;">
+    2.1 Select Case Study Type
+  </label>
+
+  <select id="caseStudySubType"
+          onchange="handleCaseStudySubtype()"
+          style="
+            width:280px;
+            height:40px;
+            padding:6px;
+            outline: none;
+            margin-right:20px;
+            border-radius:6px;
+            border:1px solid rgba(103, 122, 150, 0.15);
+            background-color: #F8f9fa;
+            color:#314360;">
+    <option value=""> Select </option>
+    <option value="single_multi">
+      Single Case Study – Multiple Questions
+    </option>
+    <option value="multi_one">
+      Multiple Case Studies – One Question
+    </option>
+    <option value="multi_multi">
+      Multiple Case Studies – Multiple Questions
+    </option>
+  </select>
+</div>
+
+
+
+ <div id="block_single_multi" 
+     style="display:none; width:100%; margin-top:10px; margin-bottom:10px; 
+             justify-content:flex-end;">
+  
+  <input type="number"
+         id="cs_questionCount_single"
+         placeholder="Number of Questions"
+         style="
+            width: 160px; 
+            height: 40px; 
+            padding:6px;
+            border-radius:6px; 
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;font-family: Roboto, sans-serif;
+            outline: none;
+         ">
+</div>
+
+
+<div id="block_multi_one" 
+     style="display:none; width:100%; margin-top:10px; margin-bottom:10px;
+            justify-content:flex-end;">
+  
+  <input type="number"
+         id="cs_caseCount_one"
+         placeholder="Number of CaseStudy"
+         style="
+            width:160px; 
+            height: 40px; 
+            padding:6px;
+            border-radius:6px; 
+            outline: none;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;font-family: Roboto, sans-serif;
+         ">
+</div>
+<div id="block_multi_multi" 
+     style="display:none; width:100%; margin-top:10px; margin-bottom:10px;
+             justify-content:flex-end; gap:20px;">
+  
+  <input type="number"
+         id="cs_caseCount_multi"
+         placeholder="Number of CaseStudy"
+         style="
+            width: 135px; 
+            height: 40px; 
+            padding:6px;
+            outline: none;
+            border-radius:6px; 
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;font-family: Roboto, sans-serif;
+         ">
+
+  <input type="number"
+         id="cs_questionCount_multi"
+         placeholder="Number of Questions"
+         style="
+            width: 135px; 
+            height: 40px; 
+            padding:6px;
+            outline: none;
+            border-radius:6px; 
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;font-family: Roboto, sans-serif;
+         ">
+</div>
+
+
+ 
+
+<!-- 2. Quiz Include Type - Choice Chips -->
+<div style="margin-bottom:18px; display:flex; flex-direction:column; width:100%;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    3. What type of quiz would you like to include
+  </label>
+
+<div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+    <div>Choose the format of questions you want to add.</div>
+    <div>• Single: one correct answer</div>
+    <div>• Multiple: more than one correct answer</div>
+    <div>• Fill in the blanks: user types the answer</div>
+  </div>
+    </div>
+
+
+  </div>
+  <!-- Chip Container -->
+  <div id="quizIncludeChipContainer"
+       style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;        /* 🔥 adds space above chips */
+       padding-left:15px;">
+
+    <!-- Default Chips -->
+    <div class="quiz-chip" onclick="toggleQuizIncludeChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      Single
+    </div>
+
+    <div class="quiz-chip" onclick="toggleQuizIncludeChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      Multiple
+    </div>
+
+    <div class="quiz-chip" onclick="toggleQuizIncludeChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      Fill in the Blanks
+    </div>
+
+    
+
+    <!-- + Add Button -->
+    <button id="quizIncludeAddBtn"
+            onclick="showQuizIncludeAddField()"
+            style="
+              width:70px;
+              height:32px;
+              font-size:12px;
+              border-radius:16px;
+              background:#007bff;
+              color:white;
+              border:none;
+              cursor:pointer;
+            ">
+      + Add
+    </button>
+
+  </div>
+
+  <!-- Add New Chip Field -->
+  <div id="quizIncludeNewChipField" style="margin-top:10px; display:none; padding-left:15px; gap: 10px; ">
+    <input id="quizIncludeNewChipInput"
+           type="text"
+           placeholder="New option"
+           style="padding:6px; outline: none;width:135px; height: 32px; border-radius:6px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;">
+
+    <button onclick="addQuizIncludeChip()"
+            style="
+              width: 70px;
+              height: 32px;
+              font-size:12px;
+              background:#007bff;
+              color:white;
+              border:none;
+              border-radius:20px;
+              cursor:pointer;
+            ">
+      Add
+    </button>
+  </div>
+</div>
+
+<!-- 3. Nature of Question -->
+<div style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    4. Nature of question
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+  <div>• Independent questions are not connected to each other.</div>
+  <div>• Sequential questions are connected — later questions depend on earlier ones and must be answered in order.</div>
+</div>
+
+    </div>
+
+  </div>
+  <select id="questionNature"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="independent"  id="opt_independent">Independent Question</option>
+    <option value="sequential"  id="opt_sequential">Sequential Question</option>
+    <option value="both"id="opt_both">Both</option>
+  </select>
+</div>
+<!-- 4. Number of Questions -->
+<div id="regularQuestionCountSection" style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    5. Number of questions
+  </label>
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Enter how many questions you want the quiz to contain.
+      </div>
+    </div>
+
+</div>
+  <input id="numberOfQuestions"
+         type="number"
+         placeholder="Enter"
+         style="
+           width: 210px;
+           height: 40px;
+           padding:6px;
+           border-radius:6px;
+           border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+           outline: none
+         ">
+</div>
+
+<!-- 14. Shuffle Settings -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    6. Shuffle Settings
+  </label>
+<div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+  <div>Choose how randomization is applied:</div>
+  <div>• No shuffle: Questions and answer options remain in the original order</div>
+  <div>• Shuffle answer options only: Answer choices are randomized; questions remain in the original order</div>
+  <div>• Shuffle questions only: Question order is randomized; answer options remain in the original order</div>
+  <div>• Shuffle both: Both questions and answer options are randomized</div>
+</div>
+
+    </div>
+
+  </div>
+
+  <select id="shuffleSetting"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="none">No shuffle</option>
+    <option value="options">Shuffle options only</option>
+    <option value="questions">Shuffle questions only</option>
+    <option value="both">Shuffle both</option>
+  </select>
+
+</div>
+
+<!-- 5. Show Feedback -->
+<div style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    7. Show feedback
+  </label>
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        If enabled, learners will see feedback about their answers. Feedback can appear immediately after each question.
+      </div>
+    </div>
+
+</div>
+  <select id="showFeedback"
+          onchange="toggleFeedbackType()"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="yes" selected>Yes</option>
+    <option value="no">No</option>
+  </select>
+</div>
+
+<!-- 5.1 Type of Feedback (ALWAYS visible) -->
+<div id="feedbackTypeBlock"
+     style="
+       margin-bottom:18px;
+       display:flex;
+       justify-content:space-between;
+       align-items:center;
+       padding-left:20px;
+     ">
+
+     <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    7.1 Type of feedback
+  </label>
+<div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+  <div>Choose how feedback is presented:</div>
+  <div>• Correct & Incorrect: basic right/wrong indication</div>
+  <div>• Specific for each choice: custom explanation tied to each answer option</div>
+</div>
+
+    </div>
+
+  </div>
+  <select id="feedbackTypeDropdown"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="correctIncorrect">Correct & Incorrect</option>
+    <option value="specificEach">Specific for each choice</option>
+  </select>
+</div>
+
+
+<!-- 6. Timer Settings -->
+<div style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    8. Timer settings
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+  <div>Select how time is managed in the quiz:</div>
+  <div>• Overall timer: one countdown for the entire quiz</div>
+  <div>• Standard time per question: same time for each question</div>
+  <div>• Custom time per question: set different times for each question</div>
+  <div>• Not applicable: no time limit</div>
+</div>
+
+    </div>
+
+
+  </div>
+
+  <select id="timerSetting"
+          onchange="toggleTimerInputs()"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+    <option value="none" selected>Not Applicable</option>
+    <option value="overall">Overall Timer</option>
+    <option value="standard">Standard Time per Question</option>
+    <option value="custom">Custom Time per Question</option>
+  </select>
+</div>
+
+<!-- Minutes & Seconds (DEFAULT: HIDDEN) -->
+<div id="timerInputBlock"
+     style="
+       display:none;              /* 🚫 hidden by default */
+       margin-bottom:18px;
+       justify-content:flex-end;
+       gap:12px;
+       padding-right:4px;
+       width:100%;
+     ">
+  
+  <input id="timerMinutesInput"
+         type="number"
+         placeholder="Minutes"
+         style="
+           width: 55px;
+           height:25px;
+           padding:6px;
+           border-radius:6px;
+           border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+           outline: none
+         ">
+
+  <input id="timerSecondsInput"
+         type="number"
+         placeholder="Seconds"
+         style="
+           width: 55px;
+           height:25px;
+           padding:6px;
+           border-radius:6px;
+           border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+           outline: none
+         ">
+</div>
+
+
+
+<!-- 7. Quiz created for -->
+<div style="margin-bottom:18px; display:flex; flex-direction:column;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    9. Quiz created for
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Indicates the target audience. Aim is to match the content difficulty and language for the selected group (e.g., professionals, college students, or various school grade levels).
+      </div>
+    </div>
+    </div>
+
+  <!-- Container for chips -->
+  <div id="quizAudienceChipContainer"
+       style="display:flex; flex-wrap:wrap; gap:10px; padding-left:20px; margin-top: 20px; margin-bottom: 10px;">
+
+    <!-- Default Choice Chips -->
+
+    <div class="audienceChip"
+         onclick="toggleAudienceChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      School Students (Grade 7–12)
+    </div>
+
+    <div class="audienceChip"
+         onclick="toggleAudienceChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      School Students (Grade 6 & Below)
+    </div>
+
+    <div class="audienceChip"
+         onclick="toggleAudienceChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      Professionals
+    </div>
+
+    <div class="audienceChip"
+         onclick="toggleAudienceChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; cursor:pointer;">
+      College Students
+    </div>
+
+    <!-- + Add Button -->
+    <button id="addAudienceChipBtn"
+            onclick="showAddAudienceChipField()"
+            style="
+              width:70px;
+              height:32px;
+              font-size:12px;
+              border-radius:16px;
+              background:#007bff;
+              color:white;
+              border:none;
+              cursor:pointer;
+            ">
+      + Add
+    </button>
+
+  </div>
+
+  <!-- Add Chip Field -->
+  <div id="newAudienceChipField"
+       style="margin-top:10px; display:none; padding-left:20px; gap: 10px;">
+    
+    <input id="newAudienceChipInput"
+           type="text"
+           placeholder="New audience"
+           style="outline: none;padding:6px; width:135px; height: 32px;  border-radius:6px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;">
+    
+    <button onclick="addAudienceChip()"
+            style="
+              width:70px;
+              height:32px;
+              font-size:12px;
+              background:#007bff;
+              color:white;
+              border:none;
+              border-radius:20px;
+              cursor:pointer;
+            ">
+      Add
+    </button>
+
+  </div>
+
+</div>
+<!-- 8. Complexity -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    10. Complexity
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+  <div>Indicates the level of cognitive effort expected from the learner:</div>
+  <div>• Simple: straightforward questions requiring basic recall or understanding</div>
+  <div>• Medium: questions that involve moderate reasoning or interpretation</div>
+  <div>• Complex: multi-step questions that require deeper analysis or application</div>
+  <div>• Mixed: a blend of simple, medium, and complex questions</div>
+</div>
+
+    </div>
+
+
+  </div>
+
+  <select id="complexityDropdown"
+          style="
+            width:210px;
+            height:40px;
+            padding:6px;
+            border-radius:6px;
+            border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+            outline: none
+          ">
+          <option value="" selected>Select</option>
+    <option value="simple">Simple</option>
+    <option value="medium">Medium</option>
+    <option value="complex">Complex</option>
+    <option value="mixed">Mixed</option>
+  </select>
+
+</div>
+
+<!-- 9. Show Detailed Performance Review -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    11. Show detailed performance review
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Shows a detailed summary at the end of the quiz, including feedback for each question and the time taken to answer them (if time limit is enabled).
+      </div>
+    </div>
+</div>
+
+  <select id="detailedPerformanceDropdown"
+          style="width:210px; height:40px; padding:6px; border-radius:6px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; outline: none">
+    <option value="yes" selected>Yes</option>
+    <option value="no">No</option>
+  </select>
+
+</div>
+
+<!-- 10. Passing Percentage -->
+<div style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+
+  
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+  <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    12. Passing percentage
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Set the minimum score required to pass the quiz.
+      </div>
+    </div>
+
+
+  </div>
+
+  <input id="passingPercentageInput"
+         type="number"
+         placeholder="Enter %"
+         style="width:210px; height:40px; padding:6px; border-radius:6px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; outline: none">
+</div>
+
+<!-- 13. Objective of the Quiz (Bloom’s Taxonomy Level) -->
+<div style="margin-bottom:18px; display:flex; flex-direction:column; width:100%;">
+
+  <!-- Label + Tooltip -->
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+    <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+      13. Objective of the quiz (Bloom’s Taxonomy Level)
+    </label>
+
+    <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        <div>Choose the cognitive skill(s) the quiz aims to develop:</div>
+        <div>• Remember – recall facts</div>
+        <div>• Understand – explain concepts</div>
+        <div>• Apply – use knowledge in context</div>
+        <div>• Analyze – compare, classify, break down</div>
+        <div>• Evaluate – justify or assess ideas</div>
+        <div>• Create – design or construct something new</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Chips Container -->
+  <div id="bloomObjectiveChipContainer"
+       style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; padding-left:15px;">
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Remember"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px; 
+                border:1px solid rgba(103,122,150,0.15); 
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Remember
+    </div>
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Understand"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border:1px solid rgba(103,122,150,0.15);
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Understand
+    </div>
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Apply"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border:1px solid rgba(103,122,150,0.15);
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Apply
+    </div>
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Analyze"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border:1px solid rgba(103,122,150,0.15);
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Analyze
+    </div>
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Evaluate"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border:1px solid rgba(103,122,150,0.15);
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Evaluate
+    </div>
+
+    <div class="quiz-chip bloom-chip"
+         data-value="Create"
+         onclick="toggleBloomChip(this)"
+         style="padding:8px 16px; font-size:14px; border-radius:20px;
+                border:1px solid rgba(103,122,150,0.15);
+                background-color:#F8f9fa; color:#314360; cursor:pointer;">
+      Create
+    </div>
+
+  </div>
+
+  <!-- Hidden input storing array -->
+  <input type="hidden" id="bloomObjectiveValue" value="">
+</div>
+
+<!-- Type of Industry -->
+<div style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+    
+
+  <label 
+         style="font-size:16px; color:#314360; font-family:Roboto,sans-serif;">
+    14. Type of Industry (example: Hospatility, Banking etc..)
+  </label>
+
+   <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Choose how you want to provide input content for quiz generation.
+      </div>
+    </div>
+</div>
+
+  <input id="industryType"
+         type="text"
+         placeholder="Enter"
+         style="
+           width: 210px;
+           height:40px;
+           padding:6px;
+           border-radius:6px;
+           border:1px solid rgba(103, 122, 150, 0.15);
+           background-color:#F8f9fa;
+           color:#314360;
+           outline:none;
+         ">
+</div>
+
+
+<!-- User Type -->
+<div style="
+  margin-bottom:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  
+">
+
+<div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+    
+
+  <label 
+         style="font-size:16px; color:#314360; font-family:Roboto,sans-serif;">
+    15. User Role (Example: Restaurant Waiter, nurse etc..)
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Choose how you want to provide input content for quiz generation.
+      </div>
+    </div>
+</div>
+
+  <input id="userTypeInput"
+         type="text"
+         placeholder="Enter"
+         style="
+           width: 210px;
+           height: 40px;
+           padding:6px;
+           border-radius:6px;
+           border:1px solid rgba(103, 122, 150, 0.15);
+           background-color:#F8f9fa;
+           color:#314360;
+           outline:none;
+         ">
+</div>
+
+
+<!-- . Upload Source File or Paste Text -->
+<div style="margin-bottom:22px;">
+
+  <!-- LABEL + DROPDOWN in same row -->
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+
+    <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+    
+    <label style="font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+      16. Upload source file or paste text
+    </label>
+
+    <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Choose how you want to provide input content for quiz generation.
+      </div>
+    </div>
+</div>
+
+    <select id="sourceInputType"
+            onchange="handleSourceTypeChange()"
+            style="width: 210px; height:40px; padding:6px; border-radius:6px; border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360; outline: none">
+      <option value="upload" selected>Upload</option>
+      <option value="paste">Paste</option>
+    </select>
+  </div>
+
+  <!-- Paste Section ONLY (shown when user chooses paste) -->
+  <div id="sourcePasteBox" style="margin-top:12px; margin-left:25px; display:none;">
+    <textarea id="sourcePasteTextarea"
+              maxlength="11000"
+              style="
+                width: 735px;
+                height:120px;
+                padding:10px;
+                border-radius:6px;
+                border: 1px solid rgba(103, 122, 150, 0.15);background-color: #F8f9fa;color : #314360;
+                resize: none;
+                font-family: Roboto, sans-serif;
+                outline: none
+              "></textarea>
+
+    <div id="pasteCharCount"
+         style="font-size:12px; margin-top:5px;  color: #314360;font-family: Roboto, sans-serif; text-align: right; padding-right: 20px;">
+         0 / 11000
+    </div>
+  </div>
+
+</div>
+
+<!-- 10. Additional Information -->
+<div style="margin-bottom:20px;">
+
+  <div class="label-with-tooltip" style="display:flex; align-items:center; gap:6px;">
+
+  <label style="font-size: 16px; display:block; font-size: 16px; color: #314360;font-family: Roboto, sans-serif;">
+    17. Additional information to include in the prompt
+  </label>
+
+  <div class="tooltip-container">
+      <svg class="info-icon" width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="#666" stroke-width="2" fill="none"/>
+        <line x1="12" y1="8" x2="12" y2="8" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+        <line x1="12" y1="10" x2="12" y2="16" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <div class="tooltip-box">
+        Add any extra details you want included in the generated quiz prompt.
+      </div>
+    </div>
+
+  </div>
+
+ <textarea
+  id="additionalInfoTextarea"
+  style="
+    width: 100%;
+    height: 150px;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(103, 122, 150, 0.15);
+    background-color: #F8f9fa;
+    color: #314360;
+    resize: none;
+    font-family: Roboto, sans-serif;
+    margin-top: 20px;
+    outline: none;
+    box-sizing: border-box;
+  ">
+</textarea>
+
+  <!-- Character Counter -->
+  <div id="additionalInfoCount"
+       style="font-size:12px; margin-top:4px; color: #314360;font-family: Roboto, sans-serif; text-align: right; padding-right: 20px;">
+    0 / 11000 
+  </div>
+
+</div>
+
+<div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+  <button id="saveButton"
+  onclick="savePromptData()"
+   style="
+      width: 100px;         /* 🔥 fixed width */
+      height: 40px;         /* 🔥 fixed height */
+      background: #314360; 
+      color: white; 
+      border: none; 
+      font-size: 14px; 
+      font-weight: 600;
+      border-radius: 6px; 
+      cursor: pointer;
+      font-family: Roboto, sans-serif;
+    "
+  >
+    Save
+  </button>
+</div>
+
+
+
+
+</div>
+  </div>
+</div>
+
+
+<div id="secondContainer">
+
+   <div id="copyToast">Copied!</div>
+<!-- Placeholder message when no prompt is shown -->
+<div id="placeholderMessage"
+     style="
+        width:100%;
+        height:100%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-align:center;
+        color:#314360;
+        font-size:16px;
+        font-family:Roboto, sans-serif;
+        flex-direction:column;   /* ⭐ THIS LINE ADDED */
+     ">
+     
+     <div>Your prompt will appear here after</div>
+     <div style="margin-top:4px;">clicking “Get Prompt”.</div>
+
+</div>
+
+
+    <!-- Hidden Prompt Output Section -->
+    <div id="promptOutputRow"
+     style="
+       display:none;
+       width:100%;
+       flex:1;              /* ⭐ ADD */
+       min-height:0;        /* ⭐ ADD */
+       display:flex;
+       flex-direction:column;
+       padding:10px;
+     ">
+
+
+    <!-- ⭐ BUTTON ROW (right aligned, above textarea) -->
+    <div style="width:100%; display:flex; justify-content:flex-end;padding-bottom: 10px; gap:10px;">
+      <button id="copySecondaryPromptBtn"
+    style="
+      background:#314360;
+      color:white;
+      border:none;
+      padding:6px 12px;
+      font-size:14px;
+      border-radius:6px;
+      cursor:pointer;
+      font-family:Roboto,sans-serif;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    ">
+    <img src="copy.png"
+      style="width:20px; height:20px; filter:invert(1);" />
+  </button>
+  
+        <button id="excelDownloadBtn" 
+        title="Bulk Upload Template"
+            style="
+                width:40px;
+                height:40px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                background:#f4f6f9;
+                border:1px solid #d0d7de;
+                border-radius:8px;
+                cursor:pointer;
+            ">
+            <span style="display:flex; align-items:center; justify-content:center;">
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" viewBox="0 0 128 128">
+                    <image xlink:href="data:image/png;base64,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" x="0" y="0" width="128" height="128"/>
+                  </svg>
+            </span>
+        </button>
+    </div>
+
+    <!-- ⭐ TEXTAREA -->
+   <div id="finalPromptOutput"
+     contenteditable="false"
+     style="
+       width:100%;
+       flex:1;                 /* ⭐ responsive height */
+       min-height:120px;
+       padding:10px;
+       box-sizing:border-box;
+       border-radius:6px;
+       border:1px solid rgba(103,122,150,0.15);
+       background-color:#F8f9fa;
+       color:#314360;
+       font-family:Roboto, sans-serif;
+       font-size:15px;
+       line-height:22px;
+       white-space:pre-wrap;   /* ⭐ preserves formatting */
+       overflow-y:auto;        /* ⭐ scroll */
+       overflow-x:hidden;
+       outline:none;
+     ">
+</div>
+
+
+</div>
+
+</div>
+</main>
+</div>
+
+<script src="quizprompt.js"></script>
+
+</body>
+</html>

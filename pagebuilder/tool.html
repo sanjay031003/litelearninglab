@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+ <script>
+    if (sessionStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "index.html"; // redirect to login if not logged in
+    }
+  </script>
+
+
+  <meta charset="UTF-8">
+  <title>Home | LiteLearningLab</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" href="faviicon2.png" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: 'Roboto', sans-serif;
+  background: #f5f7fa;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  height: 100vh;
+  overflow: hidden;
+}
+
+.wrapper {
+  max-width: 1050px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 40px);
+}
+
+.row {
+  display: flex;
+  flex-wrap: nowrap;          /* ✅ PREVENT wrapping on desktop */
+  gap: 24px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  height: 185px;
+  overflow: hidden;
+}
+
+
+.card {
+  width: 180px;
+  min-height: 180px;
+  border-radius: 20px;
+  background: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.text-block,
+.bottom-text-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 590px;
+  padding: 10px;
+
+  height: 180px;
+  overflow: hidden;
+}
+
+.text-block img {
+  max-width: 200px;
+  height: 110px;
+  object-fit: contain;
+}
+
+#row1 .text-block {
+  gap: 10px;
+  padding: 0;
+}
+
+#row1 .text-block h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  color: #314360;
+  margin: 0;
+}
+
+#row1 .text-block p {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.4;
+  margin: 0;
+}
+
+#row3 .bottom-text-block h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: #314360;
+}
+
+.bottom-text-block p {
+  font-size: 16px;
+  color: #444;
+  margin: 0 0 12px 0;
+}
+
+.card-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 35px;
+  font-size: 20px;
+  font-weight: bold;
+  border-radius: 20px;
+  text-align: center;
+  pointer-events: none;
+  color: #314360;
+}
+
+.overlay-text {
+  background: rgba(255, 255, 255, 0.7);
+  width: 100%;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 10px 0;
+  text-align: center;
+  color: #314360;
+  pointer-events: none;
+}
+
+/* ==================================
+   LARGE DESKTOP – FIX CLIPPING ONLY
+   ================================== */
+@media (min-width: 1400px) {
+
+  .wrapper {
+    max-width: 1240px;   /* ✅ expands content area */
+  }
+
+  .row {
+    height: 255px;
+    flex-wrap: nowrap;        /* ✅ STILL no wrap */
+  }
+
+    /* 🔥 THIS IS THE KEY FIX */
+ 
+
+  .card {
+    width: 215px;
+    min-height: 215px;
+  }
+
+  .text-block,
+  .bottom-text-block {
+    height: 215px;
+    width: 700px;   /* ⬅️ increase ONLY here */
+  }
+
+  .text-block img {
+    height: 135px;
+  }
+
+  #row1 .text-block h2 {
+    font-size: 20px;
+    
+  }
+
+ 
+
+
+  #row1 .text-block p,
+  .bottom-text-block p {
+    font-size: 17px;
+  }
+
+  .overlay {
+    font-size: 23px;
+  }
+
+  .overlay-text {
+    font-size: 20px;
+  }
+}
+
+/* MOBILE – unchanged */
+@media (max-width: 800px) {
+  html, body {
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .row {
+    justify-content: center;
+    gap: 12px;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #row1 .text-block { width: 100%; }
+  #row1 .card { width: calc(50% - 6px); height: 160px; }
+
+  #row2 .card:nth-child(5) { display: none; }
+
+  #row3 .card { width: calc(50% - 6px); height: 160px; }
+  #row3 .bottom-text-block { width: 100%; }
+
+  .card img {
+    border-radius: 12px;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+  <div class="wrapper">
+
+    <!-- Row 1 -->
+    <div class="row" id="row1">
+      <div class="text-block">
+        <img src="mainlogo1.png" alt="Logo">
+        <h2><strong>Create Dynamic E-Learning — As Easily as Sending a WhatsApp Message!</strong></h2>
+        <p>
+          With our no-code authoring tool, build rich, interactive & device-responsive learning content in minutes with videos, quizzes, images, carousels, and more. No tech skills required.
+        </p>
+      </div>
+      <div class="card"><img></div>
+      <div class="card"><img></div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="row" id="row2">
+      
+
+      <div class="card" onclick="window.location.href='main.html'" style="cursor: pointer;">
+        <div class="card-content">
+          <img>
+          <div class="overlay">
+            <div class="overlay-text">Create eLearning</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location.href='quiz.html'" style="cursor: pointer;">
+        <div class="card-content">
+          <img>
+          <div class="overlay">
+            <div class="overlay-text">Create Quiz</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="window.location.href='Glossary.html'" style="cursor: pointer;">
+        <div class="card-content">
+          <img>
+          <div class="overlay">
+            <div class="overlay-text">Create Glossary</div>
+          </div>
+        </div>
+      </div>
+
+     <div class="card" onclick="window.location.href='/home'" style="cursor: pointer;">
+        <div class="card-content">
+          <img>
+          <div class="overlay">
+            <div class="overlay-text">Create Slides</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card" style="cursor: pointer;">
+  <div class="card-content">
+    <img>
+    <div class="overlay">
+      <div class="overlay-text">
+        <div>Media Library</div>
+        <div style="font-size:16px; opacity:0.8; margin-top:4px;">
+          (Coming Soon)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+      
+    </div>
+
+    <!-- Row 3 -->
+    <div class="row" id="row3">
+      <div class="card"><img></div>
+      <div class="card"><img></div>
+      <div class="bottom-text-block">
+        <h2><strong>Easy & Effective!</strong></h2>
+        <p>
+          Appropriate application of technology can revolutionize the learning experience and deliver excellent results.
+        </p>
+        <p>
+          True innovation in education is when technology becomes a handy tool for every teacher, and technology-enabled smart learning isn't a privilege just for a few.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+
+ <script>
+    const folderPath = 'images/';
+
+    // Replace with your actual file names
+    const imageFiles = [
+      'Picture3.jpg',
+      'Picture4.jpg',
+      'Picture5.jpg',
+      'Picture6.jpg',
+      'Picture8.jpg',
+      'Picture9.jpg',
+      'Picture10.jpg',
+      'Picture11.jpg',
+      'Picture12.jpg',
+      'Picture13.jpg',
+      'Picture14.jpg',
+      'Picture15.jpg',
+      'Picture16.jpg',
+      'Picture17.jpg',
+      'Picture18.jpg',
+      'Picture19.jpg',
+      'Picture20.jpg',
+      'Picture21.jpg',
+      'Picture22.jpg',
+      'Picture23.jpg',
+      'Picture24.jpg',
+      'Picture25.jpg',
+      'Picture26.jpg',
+      'Picture27.jpg',
+      'Picture29.jpg',
+      'Picture30.jpg',
+      'Picture31.jpg',
+      'Picture32.jpg',
+      'Picture33.jpg',
+      'Picture34.jpg',
+      'Picture35.jpg',
+      'Picture36.jpg',
+    ];
+
+    const cards = document.querySelectorAll('.card');
+
+    // Shuffle and assign
+    const shuffled = imageFiles.sort(() => Math.random() - 0.5).slice(0, cards.length);
+
+    cards.forEach((card, index) => {
+      const img = card.querySelector('img');
+      img.src = folderPath + shuffled[index];
+      img.alt = `Image ${index + 1}`;
+    });
+  </script>
+
+
+
+</body>
+</html>

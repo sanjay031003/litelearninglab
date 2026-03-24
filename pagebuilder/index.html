@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <title>Login | LiteLearningLab</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="shortcut icon" href="faviicon2.png" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;              /* ✅ changed from flex-start */
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===============================
+       WRAPPER
+       =============================== */
+    .wrapper {
+      width: 100%;
+      height: 100vh;
+      max-width: 1200px;                    /* ✅ added */
+      display: flex;
+      justify-content: space-between;       /* ✅ added */
+      align-items: center;
+      gap: 40px;
+      padding: 24px;                        /* ✅ added */
+    }
+
+    /* ===============================
+       LEFT SECTION
+       =============================== */
+    .left-section {
+      width: 600px;
+      flex: 1.2;                            /* ✅ added */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===============================
+       RIGHT SECTION
+       =============================== */
+    .right-section {
+      width: 420px;
+      flex: 0.9;                            /* ✅ added */
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      height: 370px;
+      border-radius: 20px;
+      margin-top: -25px;
+    }
+
+    /* ===============================
+       LEFT GRID CARDS
+       =============================== */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: flex-start;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      height: 185px;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 180px;
+      min-height: 180px;
+      border-radius: 20px;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      flex-shrink: 0;
+      font-family: Roboto, sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+    }
+
+    /* ===============================
+       FORM
+       =============================== */
+    .right-section label {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .right-section label span.required {
+      color: red;
+    }
+
+    .right-section input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+
+    input.error {
+      border: 1px solid red !important;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .toggle-eye-img {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .right-section button {
+      background-color: #0F90Ee;
+      color: white;
+      border: none;
+      height: 40px;
+      font-size: 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      width: 100px;
+      align-self: flex-end;
+      margin-top: 10px;
+    }
+
+    .right-section button:hover {
+      background-color: #0F90Ee;
+    }
+
+    /* ===============================
+       MOBILE / TABLET (UNCHANGED)
+       =============================== */
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        overflow: auto;
+        align-items: flex-start;
+      }
+
+      .wrapper {
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .left-section {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .row {
+        display: contents;
+        margin: 0;
+        height: auto;
+        overflow: visible;
+      }
+
+      .card {
+        width: 100%;
+        min-height: 140px;
+        border-radius: 14px;
+      }
+
+      .card img { border-radius: 14px; }
+
+      .right-section {
+        width: 100%;
+        margin-top: 0;
+        padding: 16px;
+        gap: 10px;
+        height: auto;
+        border-radius: 14px;
+      }
+
+      .right-section h3 { font-size: 18px; }
+      .right-section label { font-size: 13px; }
+      .right-section input { padding: 9px; font-size: 13px; }
+      .toggle-eye-img { width: 18px; height: 18px; }
+
+      .right-section button {
+        height: 36px;
+        font-size: 14px;
+        width: 92px;
+        border-radius: 8px;
+      }
+
+      .right-section > img[alt="Login Banner"] {
+        width: 120px !important;
+        margin-bottom: 10px !important;
+      }
+    }
+
+    .right-section label {
+  color: #314360;
+  font-family: 'Roboto', sans-serif;
+
+}
+
+.right-section input {
+  color: #314360;
+  font-family: 'Roboto', sans-serif;
+}
+
+
+  </style>
+</head>
+
+<body>
+
+  <div class="wrapper">
+
+    <div class="left-section">
+      <div class="row">
+        <div class="card"><img></div>
+        <div class="card"><img></div>
+        <div class="card"><img></div>
+      </div>
+      <div class="row">
+        <div class="card"><img></div>
+        <div class="card"><img></div>
+        <div class="card"><img></div>
+      </div>
+    </div>
+
+    <div class="right-section">
+      <img src="mainlogo1.png" alt="Login Banner" style="width:150px;border-radius:6px;margin-bottom:15px;">
+      <label for="email">Email<span class="required">*</span></label>
+      <input type="email" id="email">
+
+      <label for="password">Password<span class="required">*</span></label>
+      <div class="password-wrapper">
+        <input type="password" id="password">
+        <img src="visible.png" id="showEye" class="toggle-eye-img" onclick="togglePassword(true)">
+        <img src="hide.png" id="hideEye" class="toggle-eye-img" style="display:none" onclick="togglePassword(false)">
+      </div>
+
+      <button onclick="login()">Login</button>
+    </div>
+
+  </div>
+
+
+
+  <script>
+    const folderPath = 'images/';
+    const imageFiles = [
+      'Picture3.jpg', 'Picture4.jpg', 'Picture5.jpg', 'Picture6.jpg', 'Picture8.jpg',
+      'Picture9.jpg', 'Picture10.jpg', 'Picture11.jpg', 'Picture12.jpg', 'Picture13.jpg',
+      'Picture14.jpg', 'Picture15.jpg', 'Picture16.jpg', 'Picture17.jpg', 'Picture18.jpg',
+      'Picture19.jpg', 'Picture20.jpg', 'Picture21.jpg', 'Picture22.jpg', 'Picture23.jpg',
+      'Picture24.jpg', 'Picture25.jpg', 'Picture26.jpg', 'Picture27.jpg', 'Picture29.jpg',
+      'Picture30.jpg', 'Picture31.jpg', 'Picture32.jpg', 'Picture33.jpg', 'Picture34.jpg',
+      'Picture35.jpg', 'Picture36.jpg',
+    ];
+
+    const cards = document.querySelectorAll('.card');
+    const shuffled = imageFiles.sort(() => Math.random() - 0.5).slice(0, cards.length);
+
+    cards.forEach((card, index) => {
+      const img = card.querySelector('img');
+      img.src = folderPath + shuffled[index];
+      img.alt = `Image ${index + 1}`;
+    });
+
+    function togglePassword(show) {
+      const passwordInput = document.getElementById("password");
+      const showIcon = document.getElementById("showEye");
+      const hideIcon = document.getElementById("hideEye");
+      if (show) {
+        passwordInput.type = "text";
+        showIcon.style.display = "none";
+        hideIcon.style.display = "block";
+      } else {
+        passwordInput.type = "password";
+        showIcon.style.display = "block";
+        hideIcon.style.display = "none";
+      }
+    }
+
+    async function login() {
+      const emailField = document.getElementById("email");
+      const passwordField = document.getElementById("password");
+
+      let isValid = true;
+      if (!emailField.value.trim()) {
+        emailField.classList.add("error");
+        isValid = false;
+      } else {
+        emailField.classList.remove("error");
+      }
+
+      if (!passwordField.value.trim()) {
+        passwordField.classList.add("error");
+        isValid = false;
+      } else {
+        passwordField.classList.remove("error");
+      }
+
+      if (!isValid) return;
+
+      const email = emailField.value.trim();
+      const password = passwordField.value.trim();
+
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js");
+        const { getFirestore, collection, query, where, getDocs } = await import("https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js");
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyCwqORgPG0qI8ac90ltgHDTMNILUUYPlJk",
+          authDomain: "sanjay-03.firebaseapp.com",
+          projectId: "sanjay-03",
+          storageBucket: "sanjay-03.appspot.com",
+          messagingSenderId: "52954959119",
+          appId: "1:52954959119:web:11047a463742a252cf027a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, where("email", "==", email), where("password", "==", password));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+         sessionStorage.setItem("isLoggedIn", "true");
+         sessionStorage.setItem("loggedInEmail", email);
+         window.location.href = "tool.html";
+
+        } else {
+          alert("❌ Invalid email or password.");
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        alert("⚠️ Login failed. Please try again.");
+      }
+    }
+    // 🔹 Trigger login when pressing Enter inside email or password field
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    event.preventDefault(); // prevent form reload or default submission
+    login(); // call your existing login function
+  }
+});
+
+
+
+  </script>
+  
+</body>
+</html>

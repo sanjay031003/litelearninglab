@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <script>
+    if (sessionStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "index.html"; // redirect to login if not logged in
+    }
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,  maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz Preview | Lite Learning Lab</title>
+   <link rel="shortcut icon" href="faviicon2.png" type="image/x-icon">
+
+   
+  <style>
+   body {
+  font-family: "Roboto", Arial, sans-serif;
+  background-color: #ffffff;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+  overflow-x: auto;  /* ✅ allow horizontal scroll */
+  overflow-y: auto;  
+}
+
+
+    .page-header {
+      width: 100%;
+      background-color: #2c3e50;
+      padding: 0 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 0;
+      z-index: 1000;
+      box-sizing: border-box;
+      height: 50px;
+      gap: 25px;
+    }
+
+   /* ✅ keep logo at left */
+.header-icon {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* ✅ your logo exact sizing */
+.header-img {
+  width: 150px;
+  height: 30px;
+  cursor: pointer;
+  border-radius: 8px;
+  user-select: none;
+  object-fit: contain;
+}
+
+
+    .page-header img {
+      width: 150px;
+      height: 200px;
+      cursor: pointer;
+    }
+
+    .page-header img.active {
+      filter: brightness(1.1);
+      transform: scale(1.1);
+    }
+
+   .device-container {
+  margin-top: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;     /* ✅ center vertically */
+  width: 100%;
+  height: calc(100vh - 80px);  /* ✅ fill screen */
+  padding-bottom: 20px;
+}
+
+
+    .device-wrapper {
+      position: relative;
+      background: #000;
+      border-radius: 40px;
+      padding: 15px;
+      transition: all 0.3s ease;
+      transform-origin: center top;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: none;
+    }
+
+    .mobile { width: 393px; height: 900px; border-radius: 40px; }
+    .tablet { width: 1024px; height: 1366px; border-radius: 25px; }
+    .desktop { width: 1440px; height: 900px; border-radius: 15px; }
+
+    .device-screen {
+      position: relative;
+      background: #fff;
+      width: 100%;
+      height: 100%;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: none;
+    }
+
+    .notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 28px;
+      background: #000;
+      border-radius: 15px;
+      z-index: 5;
+      margin-bottom: 20px;
+    }
+
+    .camera-hole {
+      position: absolute;
+      top: 14px;
+      right: 20px;
+      width: 10px;
+      height: 10px;
+      background: #111;
+      border-radius: 50%;
+    }
+
+    
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: inherit;
+      background: white;
+    }
+
+    /* === Dropdown Styling (Refined Version) === */
+    .device-dropdown {
+      position: absolute;
+      top: 55px;
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      display: none;
+      max-height: 520px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      width: 300px;
+      padding: 10px 0;
+      z-index: 2000;
+    }
+
+    .device-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      font-size: 15px;
+      color: #314360;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .device-option:hover {
+      background: #f5f5f5;
+    }
+
+    .device-details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .device-name {
+      font-weight: 500;
+      font-size: 15px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .device-size {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .device-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #2c3e50;
+      flex-shrink: 0;
+    }
+
+    /* === Zoom Control Box === */
+.zoom-control {
+  position: fixed;
+  top: 60px;
+  right: 40px;
+  background: #2c3e50;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  z-index: 1200;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.zoom-control button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.zoom-control button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+
+.device-pill {
+  padding: 6px 4px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+}
+
+/* button wrapper */
+
+.device-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: 0.2s;
+}
+
+/* make icons slightly bigger */
+
+.device-btn img {
+  width: 22px;
+  height: 22px;
+}
+
+/* text */
+
+.device-btn span {
+  font-size: 13px;
+  font-family: Roboto, sans-serif;
+  color: #FFF;
+}
+
+/* remove border/highlight */
+
+.device-btn.active {
+  box-shadow: none;
+}
+
+.device-btn:hover {
+  box-shadow: none;
+}
+
+
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+      <div class="header-icon">
+  <img src="header logo.png" class="header-img"/>
+  </div>
+   <div class="device-pill">
+
+  <div class="device-btn active" id="mobile-btn" onclick="switchMode('mobile')">
+    <img src="mobile1.png">
+    <span>Mobile</span>
+  </div>
+
+  <div class="device-btn" id="tablet-btn" onclick="switchMode('tablet')">
+    <img src="tablet1.png">
+    <span>Tablet</span>
+  </div>
+
+  <div class="device-btn" id="desktop-btn" onclick="switchMode('desktop')">
+    <img src="desktop1.png">
+    <span>Desktop</span>
+  </div>
+
+</div>
+  </div>
+
+  <div id="deviceDropdown" class="device-dropdown"></div>
+
+  <!-- ✅ Zoom Control Box -->
+<div class="zoom-control">
+  <button id="zoomOutBtn">−</button>
+  <span id="zoomValue">90%</span>
+  <button id="zoomInBtn">+</button>
+</div>
+
+
+  <div class="device-container">
+    <div id="deviceWrapper" class="device-wrapper mobile">
+      <div class="device-screen">
+        <div class="notch"></div>
+        <div class="camera-hole"></div>
+        <iframe id="previewIframe"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* =========================================================
+   BASIC REFERENCES
+========================================================= */
+const iframe = document.getElementById("previewIframe");
+const deviceWrapper = document.getElementById("deviceWrapper");
+
+/* =========================================================
+   DEFAULT DEVICE SIZES (FIXED)
+========================================================= */
+const DEVICE_SIZES = {
+  mobile:  { w: 400,  h: 852 },
+  tablet:  { w: 860,  h: 1200 },
+  desktop: { w: 1300, h: 700 }
+};
+
+let currentMode = "mobile";
+
+/* =========================================================
+   DEVICE SWITCH
+========================================================= */
+["mobile", "tablet", "desktop"].forEach(mode => {
+  const icon = document.getElementById(`${mode}-icon`);
+  if (icon) {
+    icon.addEventListener("click", () => switchMode(mode));
+  }
+});
+
+function switchMode(mode) {
+
+  currentMode = mode;
+
+  /* remove active from all buttons */
+  document.querySelectorAll(".device-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  /* activate selected button */
+  const activeBtn = document.getElementById(`${mode}-btn`);
+  if (activeBtn) activeBtn.classList.add("active");
+
+  /* device frame size */
+  const { w, h } = DEVICE_SIZES[mode];
+
+  deviceWrapper.className = `device-wrapper ${mode}`;
+  deviceWrapper.style.width = w + "px";
+  deviceWrapper.style.height = h + "px";
+
+  /* notch + camera visibility */
+  const notch = document.querySelector(".notch");
+  const cam = document.querySelector(".camera-hole");
+
+  if (notch) notch.style.display = mode === "mobile" ? "block" : "none";
+  if (cam) cam.style.display = mode === "mobile" ? "block" : "none";
+}
+
+/* =========================================================
+   LOAD IFRAME CONTENT FROM INDEXEDDB
+========================================================= */
+let currentPreviewBlobUrl = null;
+
+function loadPreviewFromIndexedDB() {
+  const request = indexedDB.open("PreviewDB", 2);
+
+  request.onupgradeneeded = function (e) {
+    const db = e.target.result;
+    if (!db.objectStoreNames.contains("previews")) {
+      db.createObjectStore("previews");
+    }
+  };
+
+  request.onsuccess = function (e) {
+    const db = e.target.result;
+    const tx = db.transaction("previews", "readonly");
+    const store = tx.objectStore("previews");
+    const getReq = store.get("latest");
+
+    getReq.onsuccess = function (r) {
+      const html = r.target.result;
+
+      if (html) {
+        if (currentPreviewBlobUrl) {
+          URL.revokeObjectURL(currentPreviewBlobUrl);
+        }
+
+        currentPreviewBlobUrl = URL.createObjectURL(
+          new Blob([html], { type: "text/html" })
+        );
+
+        iframe.src = currentPreviewBlobUrl;
+      } else {
+        iframe.srcdoc = "<h3 style='font-family:sans-serif;padding:20px;'>No preview content found.</h3>";
+      }
+
+      db.close();
+    };
+
+    getReq.onerror = function () {
+      db.close();
+      iframe.srcdoc = "<h3 style='font-family:sans-serif;padding:20px;'>Failed to load preview.</h3>";
+    };
+  };
+
+  request.onerror = function () {
+    iframe.srcdoc = "<h3 style='font-family:sans-serif;padding:20px;'>Failed to open preview database.</h3>";
+  };
+}
+
+/* =========================================================
+   LISTEN FOR RELOAD MESSAGE FROM EDITOR PAGE
+========================================================= */
+window.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "reload-preview") {
+    console.log("🔄 Received reload-preview message");
+    loadPreviewFromIndexedDB();
+  }
+});
+
+/* =========================================================
+   INITIAL LOAD
+========================================================= */
+loadPreviewFromIndexedDB();
+
+/* =========================================================
+   DEFAULT MODE
+========================================================= */
+switchMode("mobile");
+
+/* =========================================================
+   ZOOM
+========================================================= */
+let zoomLevel = 90;
+const zoomValue = document.getElementById("zoomValue");
+const zoomInBtn = document.getElementById("zoomInBtn");
+const zoomOutBtn = document.getElementById("zoomOutBtn");
+
+if (zoomValue) zoomValue.textContent = `${zoomLevel}%`;
+applyZoom();
+
+if (zoomInBtn) {
+  zoomInBtn.addEventListener("click", () => {
+    zoomLevel = Math.min(200, zoomLevel + 10);
+    applyZoom();
+  });
+}
+
+if (zoomOutBtn) {
+  zoomOutBtn.addEventListener("click", () => {
+    zoomLevel = Math.max(20, zoomLevel - 10);
+    applyZoom();
+  });
+}
+
+function applyZoom() {
+  deviceWrapper.style.zoom = zoomLevel / 100;
+  if (zoomValue) zoomValue.textContent = `${zoomLevel}%`;
+
+  const container = document.querySelector(".device-container");
+  if (!container) return;
+
+  if (zoomLevel <= 50) {
+    document.body.style.overflowY = "hidden";
+    container.style.display = "flex";
+    container.style.justifyContent = "center";
+    container.style.alignItems = "center";
+    container.style.height = "calc(100vh - 80px)";
+    return;
+  }
+
+  document.body.style.overflowY = "auto";
+  container.style.alignItems = "flex-start";
+  container.style.height = "auto";
+  container.style.paddingBottom = "20px";
+
+  if (zoomLevel > 100) {
+    container.scrollTo(0, 0);
+  }
+}
+
+/* =========================================================
+   HARD BLOCK BROWSER ZOOM
+========================================================= */
+document.addEventListener("wheel", function (e) {
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+document.addEventListener("touchstart", function (e) {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+document.addEventListener("touchmove", function (e) {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+let lastTouchEnd = 0;
+document.addEventListener("touchend", function (e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, false);
+
+document.addEventListener("keydown", function (e) {
+  if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+    e.preventDefault();
+  }
+});
+
+/* =========================================================
+   CLEANUP
+========================================================= */
+window.addEventListener("beforeunload", function () {
+  if (currentPreviewBlobUrl) {
+    URL.revokeObjectURL(currentPreviewBlobUrl);
+  }
+});
+
+
+
+
+/* Receive HTML from editor */
+window.addEventListener("message", function (event) {
+
+  if (!event.data) return;
+
+  if (event.data.type === "previewHTML") {
+
+    console.log("📥 Received preview HTML");
+
+    iframe.srcdoc = event.data.html;
+
+  }
+
+});
+</script>
+
+</body>
+</html>
